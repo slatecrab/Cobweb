@@ -54,7 +54,7 @@ Built with pure static Go (`CGO_ENABLED=0`), Vue 3, and embedded SQLite, Cobweb 
 - **Linux Auto-Daemonizing CLI**: On Linux, running `./nettrap-server-*` or `./nettrap-probe-*` streams real-time port-binding and registration logs to your terminal first, then **automatically detaches into a `setsid()` background daemon** immune to SSH disconnects (`SIGHUP`), with built-in `20 MB × 3` log rotation and `./binary stop | status | restart` lifecycle commands.
 - **Adaptive Browser Localization (Default English)**: Automatically adapts to the browser's preferred language (`zh*` -> Simplified Chinese; English, other languages, or missing browser language -> **English by default**), with instant one-click switching in the UI.
 
-### 1.2 11 Default Ports & 9 Low-Interaction Protocol Simulators
+### 1.2 14 Default Ports & 12 Low-Interaction Protocol Simulators
 | Default Port | Simulated Service | Telemetry Depth & Deception Capabilities |
 |---|---|---|
 | `21` | **FTP** | Custom banner, captures `USER`/`PASS` brute-force attempts (passwords redacted before storage) and file commands |
@@ -62,8 +62,11 @@ Built with pure static Go (`CGO_ENABLED=0`), Vue 3, and embedded SQLite, Cobweb 
 | `80` / `8080` | **HTTP** | Built-in simulated **System Management Console** login page (**supports uploading custom single-page `.html` decoys**), captures login usernames, redacts passwords, detects path scans (`/.env`, `/actuator`, `/.git`, `/phpmyadmin`) & traversal |
 | `443` / `8443` | **HTTPS** | Supports custom `.html` single-page decoys + auto-generated or custom TLS certificates, extracts TLS version & client **SNI** |
 | `445` | **SMB** | Fingerprints SMBv1/v2/v3 Negotiate probes (e.g., EternalBlue / lateral share enumeration) without exposing real shares |
-| `1433` | **MSSQL** | Parses TDS Pre-Login packets and database enumeration attempts |
+| `1433` | **MSSQL** | Parses TDS Pre-Login packets, login attempts, and database enumeration |
+| `1521` | **Oracle** | Emulates Oracle 19c Net8 / TNS Listener (`ORA-12514`), capturing `SID` / `SERVICE_NAME` enumeration, client `USER`/`PROGRAM`, and TNS command/poisoning attempts |
+| `3306` | **MySQL** | Sends MySQL Protocol v10 Greeting, parses `HandshakeResponse41` (`username`, `database`, auth plugin), redacts auth scrambles, and replies with `ERR 1045 (#28000)` |
 | `3389` | **RDP** | Parses X.224 / CredSSP connection requests and extracts `mstshash` username/cookie metadata |
+| `5432` | **PostgreSQL** | Handles `SSLRequest` (`N`) + v3.0 `StartupMessage` (`user`, `database`, `application_name`) + MD5 challenge, redacts passwords, and returns `FATAL 28P01` |
 | `6379` | **Redis** | RESP protocol state machine capturing `AUTH`, `INFO`, and high-risk exploitation commands (`CONFIG SET`, `SLAVEOF`, `REPLICAOF`, `MODULE LOAD`, `EVAL`, `FLUSHALL`) |
 | `8848` | **Nacos** | Simulates Nacos registry/config endpoints, catching `/nacos/v1/auth/users` auth-bypass and config dump exploits |
 
@@ -251,7 +254,7 @@ docker compose logs -f cobweb-server
 | `-region` | `-region "Homelab-LAN"` | Network zone / VLAN label |
 | `-ip` | `-ip 192.168.1.50` | Explicit local IP reported to server |
 | `-bind` | `-bind 0.0.0.0` | Default bind IP for honeypot listeners |
-| `-ports` | `-ports "21:ftp,80:http,6379:redis"` | Custom listener list (`ftp/ssh/http/https/smb/mssql/rdp/redis/nacos`) |
+| `-ports` | `-ports "21:ftp,80:http,3306:mysql,5432:postgresql,6379:redis"` | Custom listener list (`ftp/ssh/http/https/smb/mssql/mysql/postgresql/oracle/rdp/redis/nacos`) |
 | `-html` | `-html ./custom-login.html` | Load a local single-page `.html` decoy (`<= 512 KB`) for HTTP/HTTPS ports |
 | `-data-dir` | `-data-dir ./probe-data` | Directory for local SQLite outbox DB and TLS certificates |
 | `-save-config` | `-save-config` | Persist CLI flags to `probe.yaml` (`0600` permissions) |

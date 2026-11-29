@@ -27,7 +27,8 @@ import (
 
 var SupportedProtocols = map[string]struct{}{
 	"ftp": {}, "ssh": {}, "http": {}, "https": {},
-	"smb": {}, "mssql": {}, "rdp": {}, "redis": {}, "nacos": {},
+	"smb": {}, "mssql": {}, "mysql": {}, "postgresql": {}, "oracle": {},
+	"rdp": {}, "redis": {}, "nacos": {},
 }
 
 type runner struct {
@@ -268,6 +269,9 @@ func validateListenerInput(l *model.Listener, reservedPorts ...int) error {
 		}
 	}
 	l.Protocol = strings.ToLower(strings.TrimSpace(l.Protocol))
+	if l.Protocol == "postgres" {
+		l.Protocol = "postgresql"
+	}
 	if _, ok := SupportedProtocols[l.Protocol]; !ok {
 		return fmt.Errorf("不支持的模拟协议类型: %s", l.Protocol)
 	}

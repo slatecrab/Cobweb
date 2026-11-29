@@ -98,7 +98,7 @@
         <el-form-item :label="L('Port', '监听端口')"><el-input-number v-model="form.port" :min="1" :max="65535" style="width:100%" /></el-form-item>
         <el-form-item :label="L('Protocol', '协议类型')">
           <el-select v-model="form.protocol" style="width:100%">
-            <el-option v-for="p in ['ftp', 'ssh', 'http', 'https', 'smb', 'mssql', 'rdp', 'redis', 'nacos']" :key="p" :label="p.toUpperCase()" :value="p" />
+            <el-option v-for="p in ['ftp', 'ssh', 'http', 'https', 'smb', 'mssql', 'mysql', 'postgresql', 'oracle', 'rdp', 'redis', 'nacos']" :key="p" :label="p.toUpperCase()" :value="p" />
           </el-select>
         </el-form-item>
         <el-form-item :label="L('Service Name', '服务名称')"><el-input v-model="form.service_name" :placeholder="L('e.g. HTTP / HTTPS', '例如: HTTP / HTTPS')" /></el-form-item>

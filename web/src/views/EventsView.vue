@@ -128,7 +128,8 @@ let aggChart: echarts.ECharts | null = null
 
 const eventTypes = [
   'TCP Connection', 'Service Probe', 'HTTP Request', 'SSH Probe', 'FTP Probe',
-  'SMB Probe', 'RDP Probe', 'Redis Probe', 'MSSQL Probe', 'Nacos Probe',
+  'SMB Probe', 'RDP Probe', 'Redis Probe', 'MSSQL Probe', 'MySQL Probe',
+  'PostgreSQL Probe', 'Oracle Probe', 'Nacos Probe',
   'Multi-Port Scan', 'High Frequency Access', 'Web Path Scan', 'Protocol Anomaly',
   'Suspicious Behavior', 'Suspicious Attack', 'Custom Rule Match'
 ]

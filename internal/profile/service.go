@@ -238,8 +238,10 @@ func (s *Service) applyAutoTags(p *model.IPProfile, ev *model.Event, be *model.B
 			autoTags = append(autoTags, struct{ tag, reason string }{"SMB Probe", "探测 SMB 文件共享协议"})
 		case ev.DestinationPort == 3389 || strings.EqualFold(ev.Protocol, "RDP"):
 			autoTags = append(autoTags, struct{ tag, reason string }{"RDP Probe", "探测 RDP 远程桌面服务"})
-		case ev.DestinationPort == 1433 || strings.EqualFold(ev.Protocol, "MSSQL"):
-			autoTags = append(autoTags, struct{ tag, reason string }{"Database Probe", "探测 MSSQL 数据库服务"})
+		case ev.DestinationPort == 1433 || ev.DestinationPort == 3306 || ev.DestinationPort == 5432 || ev.DestinationPort == 1521 ||
+			strings.EqualFold(ev.Protocol, "MSSQL") || strings.EqualFold(ev.Protocol, "MYSQL") ||
+			strings.EqualFold(ev.Protocol, "POSTGRESQL") || strings.EqualFold(ev.Protocol, "ORACLE"):
+			autoTags = append(autoTags, struct{ tag, reason string }{"Database Probe", fmt.Sprintf("探测 %s 数据库服务", strings.ToUpper(ev.Protocol))})
 		}
 	}
 	if be != nil && be.EventType == model.EventHighFrequencyAccess {

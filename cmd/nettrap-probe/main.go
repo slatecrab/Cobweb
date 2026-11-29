@@ -49,7 +49,7 @@ func main() {
 	region := flag.String("region", "", "探针所属防区/网段标签 (如 VLAN20)")
 	reportIP := flag.String("ip", "", "指定上报的本机内网 IP")
 	bindIP := flag.String("bind", "", "蜜罐监听绑定地址 (默认 0.0.0.0)")
-	portsSpec := flag.String("ports", "", "自定义监听端口列表，例如: 21:ftp,22:ssh,80:http,445:smb,3389:rdp,6379:redis,8080:http,8848:nacos")
+	portsSpec := flag.String("ports", "", "自定义监听端口列表，例如: 21:ftp,22:ssh,80:http,445:smb,1433:mssql,1521:oracle,3306:mysql,3389:rdp,5432:postgresql,6379:redis,8848:nacos")
 	htmlFile := flag.String("html", "", "自定义本地 HTTP/HTTPS 诱捕单页 HTML 文件路径 (上限 512KB，留空使用内置默认管理员登录页或服务端下发页面)")
 	dataDir := flag.String("data-dir", "", "本地 SQLite 日志/告警与证书存储目录")
 	saveConfig := flag.Bool("save-config", false, "将当前命令行参数与凭证加密权限(0600)保存至本地 probe.yaml")
@@ -300,8 +300,11 @@ func parsePortsFlag(spec, bindIP string) ([]config.ListenerPreset, error) {
 			return nil, fmt.Errorf("无效端口号: %s", parts[0])
 		}
 		proto := strings.ToLower(strings.TrimSpace(parts[1]))
+		if proto == "postgres" {
+			proto = "postgresql"
+		}
 		if _, ok := listener.SupportedProtocols[proto]; !ok {
-			return nil, fmt.Errorf("不支持的协议 %s (支持 ftp/ssh/http/https/smb/mssql/rdp/redis/nacos)", proto)
+			return nil, fmt.Errorf("不支持的协议 %s (支持 ftp/ssh/http/https/smb/mssql/mysql/postgresql/oracle/rdp/redis/nacos)", proto)
 		}
 		out = append(out, config.ListenerPreset{
 			Name:        fmt.Sprintf("%s-%d 诱捕监听", strings.ToUpper(proto), port),

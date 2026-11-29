@@ -99,6 +99,12 @@ func Dispatch(cc *ConnContext) {
 		HandleRDP(cc)
 	case "mssql":
 		HandleMSSQL(cc)
+	case "mysql":
+		HandleMySQL(cc)
+	case "postgresql", "postgres":
+		HandlePostgres(cc)
+	case "oracle":
+		HandleOracle(cc)
 	default:
 		HandleGenericTCP(cc)
 	}

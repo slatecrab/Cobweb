@@ -206,7 +206,7 @@
               <el-table-column :label="L('Protocol', '协议类型')" width="125">
                 <template #default="{ row }">
                   <el-select v-model="row.protocol" size="small">
-                    <el-option v-for="pr in ['ftp','ssh','http','https','smb','mssql','rdp','redis','nacos']" :key="pr" :label="pr.toUpperCase()" :value="pr" />
+                    <el-option v-for="pr in ['ftp','ssh','http','https','smb','mssql','mysql','postgresql','oracle','rdp','redis','nacos']" :key="pr" :label="pr.toUpperCase()" :value="pr" />
                   </el-select>
                 </template>
               </el-table-column>

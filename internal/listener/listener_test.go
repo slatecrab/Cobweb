@@ -86,6 +86,9 @@ func TestListenerLifecyclePortConflictAndAllProtocols(t *testing.T) {
 	smbPort := freePort(t)
 	rdpPort := freePort(t)
 	mssqlPort := freePort(t)
+	mysqlPort := freePort(t)
+	pgPort := freePort(t)
+	oraclePort := freePort(t)
 
 	specs := []model.Listener{
 		{Name: "HTTP", BindIP: "127.0.0.1", Port: httpPort, Protocol: "http", ServiceName: "HTTP", Enabled: true, AutoStart: true},
@@ -97,6 +100,9 @@ func TestListenerLifecyclePortConflictAndAllProtocols(t *testing.T) {
 		{Name: "SMB", BindIP: "127.0.0.1", Port: smbPort, Protocol: "smb", ServiceName: "SMB", Enabled: true, AutoStart: true},
 		{Name: "RDP", BindIP: "127.0.0.1", Port: rdpPort, Protocol: "rdp", ServiceName: "RDP", Enabled: true, AutoStart: true},
 		{Name: "MSSQL", BindIP: "127.0.0.1", Port: mssqlPort, Protocol: "mssql", ServiceName: "MSSQL", Enabled: true, AutoStart: true},
+		{Name: "MySQL", BindIP: "127.0.0.1", Port: mysqlPort, Protocol: "mysql", ServiceName: "MySQL", Banner: "8.0.36", Enabled: true, AutoStart: true},
+		{Name: "PostgreSQL", BindIP: "127.0.0.1", Port: pgPort, Protocol: "postgresql", ServiceName: "PostgreSQL", Enabled: true, AutoStart: true},
+		{Name: "Oracle", BindIP: "127.0.0.1", Port: oraclePort, Protocol: "oracle", ServiceName: "Oracle", Enabled: true, AutoStart: true},
 	}
 	var httpID int64
 	for _, sp := range specs {
@@ -177,13 +183,81 @@ func TestListenerLifecyclePortConflictAndAllProtocols(t *testing.T) {
 	_, _ = mssqlConn.Write([]byte{0x12, 0x01, 0x00, 0x10, 0x00, 0x00, 0x01, 0x00, 0xff})
 	_ = mssqlConn.Close()
 
+	// Probe MySQL (read Greeting v10, send HandshakeResponse41 with user=dbadmin)
+	mysqlConn, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", mysqlPort), 2*time.Second)
+	if err != nil {
+		t.Fatalf("dial mysql: %v", err)
+	}
+	greetBuf := make([]byte, 256)
+	gn, _ := mysqlConn.Read(greetBuf)
+	if gn < 10 || greetBuf[4] != 0x0a {
+		t.Fatalf("expected MySQL protocol v10 greeting, got %d bytes", gn)
+	}
+	var hs41 []byte
+	hs41 = append(hs41, 0x8d, 0xa6, 0x08, 0x00) // CLIENT_PROTOCOL_41 | CLIENT_CONNECT_WITH_DB | CLIENT_PLUGIN_AUTH
+	hs41 = append(hs41, 0x00, 0x00, 0x00, 0x01) // max_packet_size
+	hs41 = append(hs41, 0x21)                   // charset
+	hs41 = append(hs41, make([]byte, 23)...)    // 23 zero bytes
+	hs41 = append(hs41, []byte("dbadmin\x00")...)
+	hs41 = append(hs41, 0x04, 'x', 'x', 'x', 'x') // auth scramble
+	hs41 = append(hs41, []byte("orders_db\x00mysql_native_password\x00")...)
+	mysqlPkt := append([]byte{byte(len(hs41)), 0, 0, 0x01}, hs41...)
+	_, _ = mysqlConn.Write(mysqlPkt)
+	errReply, _ := io.ReadAll(mysqlConn)
+	_ = mysqlConn.Close()
+	if !strings.Contains(string(errReply), "Access denied for user 'dbadmin'") {
+		t.Fatalf("expected MySQL ERR 1045 for dbadmin, got: %q", string(errReply))
+	}
+
+	// Probe PostgreSQL (SSLRequest -> 'N', StartupMessage v3.0 + PasswordMessage)
+	pgConn, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", pgPort), 2*time.Second)
+	if err != nil {
+		t.Fatalf("dial postgres: %v", err)
+	}
+	_, _ = pgConn.Write([]byte{0x00, 0x00, 0x00, 0x08, 0x04, 0xd2, 0x16, 0x2f})
+	sslAns := make([]byte, 1)
+	_, _ = pgConn.Read(sslAns)
+	if sslAns[0] != 'N' {
+		t.Fatalf("expected PostgreSQL 'N' to SSLRequest, got %q", sslAns)
+	}
+	pgBody := []byte("user\x00postgres\x00database\x00prod\x00application_name\x00psql\x00\x00")
+	pgLen := 8 + len(pgBody)
+	pgStart := []byte{0, 0, 0, byte(pgLen), 0x00, 0x03, 0x00, 0x00}
+	pgStart = append(pgStart, pgBody...)
+	_, _ = pgConn.Write(pgStart)
+	md5Buf := make([]byte, 32)
+	_, _ = pgConn.Read(md5Buf)
+	pwPayload := []byte("PlainPostgresPass555\x00")
+	pwPkt := append([]byte{'p', 0, 0, 0, byte(4 + len(pwPayload))}, pwPayload...)
+	_, _ = pgConn.Write(pwPkt)
+	pgErrReply, _ := io.ReadAll(pgConn)
+	_ = pgConn.Close()
+	if !strings.Contains(string(pgErrReply), "28P01") {
+		t.Fatalf("expected PostgreSQL 28P01 ErrorResponse, got: %q", string(pgErrReply))
+	}
+
+	// Probe Oracle TNS (CONNECT packet with SERVICE_NAME=ORCL)
+	oraConn, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", oraclePort), 2*time.Second)
+	if err != nil {
+		t.Fatalf("dial oracle: %v", err)
+	}
+	tnsDesc := "(DESCRIPTION=(CONNECT_DATA=(SERVICE_NAME=ORCL)(CID=(PROGRAM=sqlplus)(USER=scott))))"
+	tnsLen := 8 + len(tnsDesc)
+	oraPkt := append([]byte{byte(tnsLen >> 8), byte(tnsLen), 0x00, 0x00, 0x01, 0x00, 0x00, 0x00}, []byte(tnsDesc)...)
+	_, _ = oraConn.Write(oraPkt)
+	oraReply, _ := io.ReadAll(oraConn)
+	_ = oraConn.Close()
+	if !strings.Contains(string(oraReply), "ERR=12514") {
+		t.Fatalf("expected Oracle TNS ORA-12514 refuse packet, got: %q", string(oraReply))
+	}
+
 	// Wait briefly for all connection goroutines to emit events
 	deadline := time.Now().Add(3 * time.Second)
 	for time.Now().Before(deadline) {
 		mu.Lock()
 		cnt := len(events)
 		mu.Unlock()
-		if cnt >= 9 {
+		if cnt >= 12 {
 			break
 		}
 		time.Sleep(50 * time.Millisecond)
@@ -194,15 +268,16 @@ func TestListenerLifecyclePortConflictAndAllProtocols(t *testing.T) {
 	for _, ev := range events {
 		if strings.Contains(ev.RawDataSummary, "SuperSecretSSHPass999") ||
 			strings.Contains(ev.RawDataSummary, "PlainFTPPassword777") ||
-			strings.Contains(ev.RawDataSummary, "PlainRedisSecret888") {
+			strings.Contains(ev.RawDataSummary, "PlainRedisSecret888") ||
+			strings.Contains(ev.RawDataSummary, "PlainPostgresPass555") {
 			mu.Unlock()
 			t.Fatalf("CRITICAL: plaintext secret leaked in event: %+v", ev)
 		}
 	}
 	mu.Unlock()
 
-	if gotCount < 9 {
-		t.Fatalf("expected >= 9 protocol events captured, got %d", gotCount)
+	if gotCount < 12 {
+		t.Fatalf("expected >= 12 protocol events captured, got %d", gotCount)
 	}
 
 	// Test dynamic Stop & Restart

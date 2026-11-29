@@ -28,8 +28,8 @@ func TestOpenMigrateBackupRestore(t *testing.T) {
 	if !health.Healthy || !strings.EqualFold(health.JournalMode, "wal") {
 		t.Fatalf("expected healthy WAL db, got %+v", health)
 	}
-	if health.TableCounts["listeners"] != 11 {
-		t.Fatalf("expected 11 default listeners seeded, got %d", health.TableCounts["listeners"])
+	if health.TableCounts["listeners"] != int64(len(DefaultListenerTemplates())) {
+		t.Fatalf("expected %d default listeners seeded, got %d", len(DefaultListenerTemplates()), health.TableCounts["listeners"])
 	}
 
 	if err := store.UpdateSettings(map[string]string{"system_name": "BeforeBackup"}); err != nil {
