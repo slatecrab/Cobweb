@@ -1,84 +1,84 @@
 <template>
   <div>
     <div class="soc-page-header">
-      <h2 class="soc-page-title">安全事件日志查询与多探针聚合分析</h2>
+      <h2 class="soc-page-title">{{ L('Security Event Logs & Multi-Probe Analytics', '安全事件日志查询与多探针聚合分析') }}</h2>
       <div style="display:flex;gap:8px">
-        <el-button size="small" type="success" plain :loading="exporting" @click="doExport('csv')">导出 CSV</el-button>
-        <el-button size="small" type="primary" plain :loading="exporting" @click="doExport('json')">导出 JSON</el-button>
+        <el-button size="small" type="success" plain :loading="exporting" @click="doExport('csv')">{{ L('Export CSV', '导出 CSV') }}</el-button>
+        <el-button size="small" type="primary" plain :loading="exporting" @click="doExport('json')">{{ L('Export JSON', '导出 JSON') }}</el-button>
       </div>
     </div>
 
     <div class="soc-card" style="margin-bottom:14px">
       <div class="soc-toolbar">
-        <el-select v-model="filters.probe_id" placeholder="全部探针节点" clearable style="width:185px">
+        <el-select v-model="filters.probe_id" :placeholder="L('All Probes', '全部探针节点')" clearable style="width:185px">
           <el-option v-for="p in probes" :key="p.probe_id" :label="`${p.probe_name} (${p.ip_address})`" :value="p.probe_id" />
         </el-select>
-        <el-input v-model="filters.source_ip" placeholder="来源 IP" clearable style="width:150px" />
-        <el-input v-model="filters.port" placeholder="目标端口" clearable style="width:105px" />
-        <el-input v-model="filters.service" placeholder="服务名称" clearable style="width:130px" />
-        <el-select v-model="filters.event_type" placeholder="事件类型" clearable style="width:165px">
+        <el-input v-model="filters.source_ip" :placeholder="L('Source IP', '来源 IP')" clearable style="width:150px" />
+        <el-input v-model="filters.port" :placeholder="L('Port', '目标端口')" clearable style="width:105px" />
+        <el-input v-model="filters.service" :placeholder="L('Service', '服务名称')" clearable style="width:130px" />
+        <el-select v-model="filters.event_type" :placeholder="L('Event Type', '事件类型')" clearable style="width:165px">
           <el-option v-for="t in eventTypes" :key="t" :label="t" :value="t" />
         </el-select>
-        <el-select v-model="filters.event_level" placeholder="事件等级" clearable style="width:120px">
+        <el-select v-model="filters.event_level" :placeholder="L('Severity', '事件等级')" clearable style="width:125px">
           <el-option v-for="lv in ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL']" :key="lv" :label="lv" :value="lv" />
         </el-select>
-        <el-input v-model="filters.keyword" placeholder="URI / UA / 规则 / 关键词" clearable style="width:195px" />
+        <el-input v-model="filters.keyword" :placeholder="L('URI / UA / Rule / Keyword', 'URI / UA / 规则 / 关键词')" clearable style="width:195px" />
         <el-date-picker
           v-model="timeRange"
           type="datetimerange"
-          range-separator="至"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
+          :range-separator="L('to', '至')"
+          :start-placeholder="L('Start Time', '开始时间')"
+          :end-placeholder="L('End Time', '结束时间')"
           style="width:330px"
         />
-        <el-button type="primary" @click="onSearch">筛选查询</el-button>
-        <el-button @click="onReset">重置</el-button>
+        <el-button type="primary" @click="onSearch">{{ L('Search', '筛选查询') }}</el-button>
+        <el-button @click="onReset">{{ L('Reset', '重置') }}</el-button>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-        <span style="font-size:13px;color:#94a3b8">多维日志聚合分析视图</span>
+        <span style="font-size:13px;color:#94a3b8">{{ L('Multi-Dimensional Log Aggregation', '多维日志聚合分析视图') }}</span>
         <el-radio-group v-model="aggGroupBy" size="small" @change="loadAggregation">
-          <el-radio-button value="probe">按探针节点</el-radio-button>
-          <el-radio-button value="ip">按来源 IP</el-radio-button>
-          <el-radio-button value="port">按端口</el-radio-button>
-          <el-radio-button value="service">按服务</el-radio-button>
-          <el-radio-button value="event_type">按事件类型</el-radio-button>
-          <el-radio-button value="event_level">按等级</el-radio-button>
-          <el-radio-button value="rule">按命中规则</el-radio-button>
-          <el-radio-button value="time">按小时趋势</el-radio-button>
+          <el-radio-button value="probe">{{ L('By Probe', '按探针节点') }}</el-radio-button>
+          <el-radio-button value="ip">{{ L('By Source IP', '按来源 IP') }}</el-radio-button>
+          <el-radio-button value="port">{{ L('By Port', '按端口') }}</el-radio-button>
+          <el-radio-button value="service">{{ L('By Service', '按服务') }}</el-radio-button>
+          <el-radio-button value="event_type">{{ L('By Type', '按事件类型') }}</el-radio-button>
+          <el-radio-button value="event_level">{{ L('By Level', '按等级') }}</el-radio-button>
+          <el-radio-button value="rule">{{ L('By Rule', '按命中规则') }}</el-radio-button>
+          <el-radio-button value="time">{{ L('Hourly Trend', '按小时趋势') }}</el-radio-button>
         </el-radio-group>
       </div>
       <div ref="aggChartEl" style="width:100%;height:190px" />
     </div>
 
     <div class="soc-card" v-loading="loading">
-      <el-table :data="items" size="small" empty-text="暂无符合条件的安全事件日志">
-        <el-table-column label="时间" width="158">
+      <el-table :data="items" size="small" :empty-text="L('No matching security events found', '暂无符合条件的安全事件日志')">
+        <el-table-column :label="L('Time', '时间')" width="158">
           <template #default="{ row }">{{ formatTime(row.timestamp) }}</template>
         </el-table-column>
-        <el-table-column label="所属探针" width="135" show-overflow-tooltip>
+        <el-table-column :label="L('Probe', '所属探针')" width="135" show-overflow-tooltip>
           <template #default="{ row }">
             <el-tag size="small" type="info" effect="plain">{{ row.probe_name || row.probe_id }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="等级" width="82">
+        <el-table-column :label="L('Level', '等级')" width="82">
           <template #default="{ row }">
             <el-tag size="small" :type="levelTagType(row.event_level)">{{ row.event_level }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="event_type" label="事件类型" width="145" show-overflow-tooltip />
-        <el-table-column label="来源 IP" width="140">
+        <el-table-column prop="event_type" :label="L('Event Type', '事件类型')" width="145" show-overflow-tooltip />
+        <el-table-column :label="L('Source IP', '来源 IP')" width="140">
           <template #default="{ row }">
             <a class="soc-link soc-mono" @click="router.push(`/ip-profiles/${encodeURIComponent(row.source_ip)}`)">{{ row.source_ip }}</a>
           </template>
         </el-table-column>
-        <el-table-column prop="destination_port" label="目标端口" width="85" />
-        <el-table-column prop="service_name" label="服务" width="100" />
-        <el-table-column prop="request_summary" label="请求与行为摘要" min-width="210" show-overflow-tooltip />
-        <el-table-column prop="detection_rule" label="命中规则" width="135" show-overflow-tooltip />
-        <el-table-column label="操作" width="70" fixed="right">
+        <el-table-column prop="destination_port" :label="L('Port', '目标端口')" width="85" />
+        <el-table-column prop="service_name" :label="L('Service', '服务')" width="100" />
+        <el-table-column prop="request_summary" :label="L('Request & Behavior Summary', '请求与行为摘要')" min-width="210" show-overflow-tooltip />
+        <el-table-column prop="detection_rule" :label="L('Matched Rule', '命中规则')" width="135" show-overflow-tooltip />
+        <el-table-column :label="L('Action', '操作')" width="75" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openDetail(row.event_id)">详情</el-button>
+            <el-button link type="primary" @click="openDetail(row.event_id)">{{ L('Detail', '详情') }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -105,6 +105,7 @@ import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import { api, notifyError } from '../api/client'
+import { L } from '../i18n'
 import { formatTime, levelTagType } from '../utils/format'
 import EventDetailDrawer from '../components/EventDetailDrawer.vue'
 
@@ -163,7 +164,7 @@ async function loadList() {
     items.value = res.items || []
     total.value = res.total || 0
   } catch (e) {
-    notifyError(e, '查询事件日志失败')
+    notifyError(e, L('Failed to query events', '查询事件日志失败'))
   } finally {
     loading.value = false
   }
@@ -184,7 +185,7 @@ async function loadAggregation() {
       series: [{ type: aggGroupBy.value === 'time' ? 'line' : 'bar', data: buckets.map((b: any) => b.count), itemStyle: { color: '#38bdf8' } }]
     })
   } catch (e) {
-    notifyError(e, '加载聚合图表失败')
+    notifyError(e, L('Failed to load aggregation chart', '加载聚合图表失败'))
   }
 }
 
@@ -218,7 +219,7 @@ async function doExport(format: 'csv' | 'json') {
     link.click()
     URL.revokeObjectURL(link.href)
   } catch (e) {
-    notifyError(e, '导出日志失败')
+    notifyError(e, L('Failed to export events', '导出日志失败'))
   } finally {
     exporting.value = false
   }

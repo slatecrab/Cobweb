@@ -1,10 +1,11 @@
 import { ElMessage } from 'element-plus'
+import { isZh, L } from '../i18n'
 
 export function formatTime(val?: string | null): string {
   if (!val) return '-'
   const d = new Date(val)
   if (Number.isNaN(d.getTime())) return String(val)
-  return d.toLocaleString('zh-CN', { hour12: false })
+  return d.toLocaleString(isZh.value ? 'zh-CN' : 'en-US', { hour12: false })
 }
 
 export function formatBytes(bytes?: number): string {
@@ -49,23 +50,24 @@ export function riskColor(level?: string): string {
 export function alertStatusLabel(st?: string): string {
   switch (st) {
     case 'unhandled':
-      return '未处理'
+      return L('Unhandled', '未处理')
     case 'processing':
-      return '处理中'
+      return L('Processing', '处理中')
     case 'resolved':
-      return '已处理'
+      return L('Resolved', '已处理')
     case 'ignored':
-      return '已忽略'
+      return L('Ignored', '已忽略')
     default:
       return st || '-'
   }
 }
 
-export async function copyText(text: string, label = '字段') {
+export async function copyText(text: string, label?: string) {
+  const name = label || L('Value', '字段')
   try {
     await navigator.clipboard.writeText(text)
-    ElMessage.success(`${label}已复制到剪贴板`)
+    ElMessage.success(L(`${name} copied to clipboard`, `${name}已复制到剪贴板`))
   } catch {
-    ElMessage.warning('当前浏览器环境限制剪贴板写入')
+    ElMessage.warning(L('Clipboard write blocked by browser', '当前浏览器环境限制剪贴板写入'))
   }
 }

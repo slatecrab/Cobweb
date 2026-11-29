@@ -88,8 +88,8 @@ func TestWebHoneypotDefaultCustomSyncAndSecurity(t *testing.T) {
 	}
 	bodyBytes, _ := io.ReadAll(resp.Body)
 	_ = resp.Body.Close()
-	if resp.StatusCode != 200 || !strings.Contains(string(bodyBytes), "系统管理控制台") {
-		t.Fatalf("expected built-in admin login HTML, got status=%d body=%s", resp.StatusCode, string(bodyBytes))
+	if resp.StatusCode != 200 || !strings.Contains(string(bodyBytes), "System Management Console") {
+		t.Fatalf("expected built-in English admin login HTML by default, got status=%d body=%s", resp.StatusCode, string(bodyBytes))
 	}
 	if resp.Header.Get("X-Injected") != "" {
 		t.Fatalf("CRLF header injection was not stripped: %+v", resp.Header)
@@ -169,8 +169,8 @@ func TestWebHoneypotDefaultCustomSyncAndSecurity(t *testing.T) {
 	}
 	resetBody, _ := io.ReadAll(respReset.Body)
 	_ = respReset.Body.Close()
-	if !strings.Contains(string(resetBody), "系统管理控制台") {
-		t.Fatalf("expected revert to default login page, got: %s", string(resetBody))
+	if !strings.Contains(string(resetBody), "System Management Console") {
+		t.Fatalf("expected revert to default English login page, got: %s", string(resetBody))
 	}
 
 	// Verify captured events have AuthUsername="secadmin" and NEVER leak TopSecretRealPassword!2026

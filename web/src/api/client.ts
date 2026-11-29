@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios'
 import { ElMessage } from 'element-plus'
+import { L, locale } from '../i18n'
 
 let csrfTokenMem = sessionStorage.getItem('nettrap_csrf') || ''
 
@@ -19,6 +20,7 @@ export const http = axios.create({
 })
 
 http.interceptors.request.use((config) => {
+  config.headers['Accept-Language'] = locale.value
   if (csrfTokenMem && config.method && !['get', 'head', 'options'].includes(config.method.toLowerCase())) {
     config.headers['X-CSRF-Token'] = csrfTokenMem
   }
@@ -32,13 +34,13 @@ http.interceptors.response.use(
     }
     const payload = resp.data
     if (payload && typeof payload.code === 'number' && payload.code !== 0) {
-      return Promise.reject(new Error(payload.message || '请求失败'))
+      return Promise.reject(new Error(payload.message || L('Request failed', '请求失败')))
     }
     return payload?.data !== undefined ? payload.data : payload
   },
   (err: AxiosError<any>) => {
     const status = err.response?.status
-    const serverMsg = err.response?.data?.message || err.message || '网络请求异常'
+    const serverMsg = err.response?.data?.message || err.message || L('Network request error', '网络请求异常')
     if (status === 401 && !window.location.hash.includes('/login') && !window.location.hash.includes('/setup')) {
       setCSRFToken('')
       window.location.hash = '#/login'
@@ -47,8 +49,9 @@ http.interceptors.response.use(
   }
 )
 
-export function notifyError(err: unknown, fallback = '操作失败') {
-  const msg = err instanceof Error ? err.message : fallback
+export function notifyError(err: unknown, fallback?: string) {
+  const defaultMsg = fallback || L('Operation failed', '操作失败')
+  const msg = err instanceof Error ? err.message : defaultMsg
   ElMessage.error(msg)
 }
 

@@ -39,11 +39,12 @@ var htmlPortalPaths = map[string]struct{}{
 }
 
 var (
-	static400Body  = []byte(`{"error":"Bad Request"}`)
-	static403Body  = []byte(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>403 Forbidden</title></head><body><center><h1>403 Forbidden</h1><hr><p>Access Denied</p></center></body></html>`)
-	static404Body  = []byte(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>404 Not Found</title></head><body><center><h1>404 Not Found</h1><hr></center></body></html>`)
-	static401JSON  = []byte(`{"code":401,"status":"error","message":"账号或密码错误，请核对后重新输入"}`)
-	staticRobots   = []byte("User-agent: *\nDisallow: /admin/\nDisallow: /login\nDisallow: /api/\n")
+	static400Body   = []byte(`{"error":"Bad Request"}`)
+	static403Body   = []byte(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>403 Forbidden</title></head><body><center><h1>403 Forbidden</h1><hr><p>Access Denied</p></center></body></html>`)
+	static404Body   = []byte(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>404 Not Found</title></head><body><center><h1>404 Not Found</h1><hr></center></body></html>`)
+	static401JSONEn = []byte(`{"code":401,"status":"error","message":"Invalid username or password. Please try again. (AUTH-401)"}`)
+	static401JSONZh = []byte(`{"code":401,"status":"error","message":"账号或密码错误，请核对后重新输入 (AUTH-401)"}`)
+	staticRobots    = []byte("User-agent: *\nDisallow: /admin/\nDisallow: /login\nDisallow: /api/\n")
 )
 
 // HandleHTTP serves the low-interaction HTTP/HTTPS/Nacos honeypot strictly from memory.
@@ -260,7 +261,11 @@ func HandleHTTP(cc *ConnContext, isTLS bool, isNacos bool) {
 				statusCode = 401
 				if prefersJSONResponse(req) {
 					respType = "application/json; charset=utf-8"
-					respBody = static401JSON
+					if prefersChineseLang(req) {
+						respBody = static401JSONZh
+					} else {
+						respBody = static401JSONEn
+					}
 				} else if usingCustomHTML {
 					respType = "text/html; charset=utf-8"
 					respBody = activeHTML
@@ -344,6 +349,13 @@ func prefersJSONResponse(req *http.Request) bool {
 		return true
 	}
 	return false
+}
+
+// prefersChineseLang returns true only when Accept-Language's primary tag starts with "zh";
+// missing or non-Chinese headers default to English.
+func prefersChineseLang(req *http.Request) bool {
+	al := strings.ToLower(strings.TrimSpace(req.Header.Get("Accept-Language")))
+	return strings.HasPrefix(al, "zh")
 }
 
 // extractHTTPAuthCredential safely extracts a sanitized username (never the plaintext password)
