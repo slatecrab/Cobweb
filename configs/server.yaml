@@ -1,0 +1,51 @@
+role: "server"
+
+server:
+  system_name: "Cobweb 蛛网 · 分布式蜜罐与安全监测中心"
+  bind_ip: "0.0.0.0"
+  port: 8090
+  tls_enabled: false
+  timezone: "Asia/Shanghai"
+  session_timeout_minutes: 120
+  login_max_failures: 5
+  login_lockout_minutes: 15
+  allowed_cidrs: []
+
+probe_hub:
+  bind_ip: "0.0.0.0"
+  port: 50006
+  tls_enabled: true
+  offline_seconds: 35
+
+database:
+  path: "/var/lib/nettrap/server.db"
+  backup_dir: "/var/lib/nettrap/backups"
+  busy_timeout_ms: 15000
+  max_db_size_mb: 4096
+  max_events_rows: 1000000
+  cleanup_batch: 2500
+
+logging:
+  level: "info"
+  format: "json"
+
+retention:
+  event_days: 30
+  alert_days: 90
+  audit_days: 180
+  auto_cleanup_enabled: true
+  cleanup_interval_hours: 4
+
+risk:
+  half_life_hours: 24
+  max_score: 100
+  low_max: 19.99
+  medium_max: 39.99
+  high_max: 69.99
+
+security:
+  encryption_key_file: "/var/lib/nettrap/master.key"
+  webhook_allow_private_network: false
+  webhook_allowed_hosts: []
+  webhook_timeout_seconds: 8
+  webhook_max_retries: 3

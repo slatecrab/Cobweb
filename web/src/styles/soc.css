@@ -1,0 +1,130 @@
+:root {
+  color-scheme: dark;
+  --soc-bg-main: #090e1a;
+  --soc-bg-panel: #11192c;
+  --soc-bg-elevated: #17223b;
+  --soc-border: #233252;
+  --soc-accent: #38bdf8;
+  --soc-text-primary: #e2e8f0;
+  --soc-text-secondary: #94a3b8;
+  --el-bg-color: #11192c;
+  --el-bg-color-overlay: #162038;
+  --el-fill-color-blank: #11192c;
+  --el-border-color: #233252;
+  --el-border-color-light: #1e2d4a;
+  --el-text-color-primary: #e2e8f0;
+  --el-text-color-regular: #cbd5e1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--soc-bg-main);
+  color: var(--soc-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.soc-card {
+  background: var(--soc-bg-panel);
+  border: 1px solid var(--soc-border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.soc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.soc-stat-item {
+  background: linear-gradient(145deg, #111a2e, #15223c);
+  border: 1px solid var(--soc-border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.soc-stat-label {
+  font-size: 13px;
+  color: var(--soc-text-secondary);
+}
+
+.soc-stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.soc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.soc-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.soc-page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.soc-mono {
+  font-family: "JetBrains Mono", Consolas, Monaco, monospace;
+}
+
+.soc-link {
+  color: #38bdf8;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.soc-link:hover {
+  text-decoration: underline;
+}
+
+.json-viewer {
+  background: #070b14;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 12px;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #93c5fd;
+  overflow: auto;
+  max-height: 480px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+::-webkit-scrollbar-thumb {
+  background: #28385c;
+  border-radius: 4px;
+}

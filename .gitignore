@@ -1,0 +1,18 @@
+# Binaries and build outputs
+bin/
+dist/
+*.exe
+*.out
+coverage.txt
+
+# Frontend dependencies & build
+web/node_modules/
+internal/api/webdist/
+
+# Runtime data, certificates, backups, logs
+data/
+*.db
+*.db-wal
+*.db-shm
+backups/
+*.log

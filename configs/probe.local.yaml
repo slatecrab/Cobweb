@@ -1,0 +1,30 @@
+role: "probe"
+
+probe:
+  probe_id: "probe-local-01"
+  probe_id_file: "./data/probe/probe.id"
+  probe_name: "本地测试探针-01"
+  report_ip: "127.0.0.1"
+  region: "本地验证网段"
+  server_addr: "127.0.0.1:50006"
+  shared_token: "nettrap-local-dev-token-2026"
+  heartbeat_seconds: 5
+  sync_batch_size: 200
+  sync_interval_ms: 800
+
+database:
+  path: "./data/probe/probe.db"
+  backup_dir: "./data/probe/backups"
+  busy_timeout_ms: 15000
+  max_db_size_mb: 1024
+  max_events_rows: 250000
+  cleanup_batch: 2500
+
+logging:
+  level: "info"
+  format: "text"
+
+honeypot:
+  default_bind_ip: "127.0.0.1"
+  cert_dir: "./data/probe/certs"
+  seed_default_listeners: true

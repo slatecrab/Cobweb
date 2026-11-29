@@ -1,0 +1,46 @@
+role: "probe"
+
+probe:
+  probe_id: ""
+  probe_id_file: "/var/lib/nettrap-probe/probe.id"
+  probe_name: ""
+  report_ip: ""
+  region: "办公内网防区"
+  server_addr: "127.0.0.1:50006"
+  tls_enabled: true
+  tls_fingerprint: ""
+  shared_token: ""
+  heartbeat_seconds: 10
+  sync_batch_size: 200
+  sync_interval_ms: 1000
+
+database:
+  path: "/var/lib/nettrap-probe/probe.db"
+  backup_dir: "/var/lib/nettrap-probe/backups"
+  busy_timeout_ms: 15000
+  max_db_size_mb: 1024
+  max_events_rows: 250000
+  cleanup_batch: 2500
+
+logging:
+  level: "info"
+  format: "json"
+
+honeypot:
+  default_bind_ip: "0.0.0.0"
+  max_connections_per_listener: 256
+  max_connections_per_ip: 16
+  read_timeout_seconds: 10
+  write_timeout_seconds: 10
+  max_session_seconds: 30
+  max_http_body_bytes: 65536
+  max_summary_bytes: 2048
+  cert_dir: "/var/lib/nettrap-probe/certs"
+  seed_default_listeners: true
+
+retention:
+  event_days: 15
+  alert_days: 30
+  audit_days: 30
+  auto_cleanup_enabled: true
+  cleanup_interval_hours: 4

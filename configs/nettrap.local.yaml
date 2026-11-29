@@ -1,0 +1,52 @@
+server:
+  system_name: "NetTrap 内网蜜罐与安全监测平台"
+  bind_ip: "127.0.0.1"
+  port: 8090
+  timezone: "Asia/Shanghai"
+  session_timeout_minutes: 120
+  login_max_failures: 5
+  login_lockout_minutes: 15
+  allowed_cidrs: []
+
+database:
+  path: "./data/nettrap.db"
+  backup_dir: "./data/backups"
+  busy_timeout_ms: 10000
+  max_db_size_mb: 2048
+
+logging:
+  level: "info"
+  format: "text"
+
+honeypot:
+  default_bind_ip: "127.0.0.1"
+  max_connections_per_listener: 256
+  max_connections_per_ip: 16
+  read_timeout_seconds: 10
+  write_timeout_seconds: 10
+  max_session_seconds: 30
+  max_http_body_bytes: 65536
+  max_summary_bytes: 2048
+  cert_dir: "./data/certs"
+  seed_default_listeners: true
+
+retention:
+  event_days: 30
+  alert_days: 90
+  audit_days: 180
+  auto_cleanup_enabled: true
+  cleanup_interval_hours: 6
+
+risk:
+  half_life_hours: 24
+  max_score: 100
+  low_max: 19.99
+  medium_max: 39.99
+  high_max: 69.99
+
+security:
+  encryption_key_file: "./data/master.key"
+  webhook_allow_private_network: false
+  webhook_allowed_hosts: []
+  webhook_timeout_seconds: 8
+  webhook_max_retries: 3

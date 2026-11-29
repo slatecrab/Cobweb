@@ -1,0 +1,30 @@
+role: "server"
+
+server:
+  system_name: "Cobweb 蛛网 · 分布式蜜罐与安全监测中心"
+  bind_ip: "0.0.0.0"
+  port: 8090
+  tls_enabled: false
+  timezone: "Asia/Shanghai"
+
+probe_hub:
+  bind_ip: "0.0.0.0"
+  port: 50006
+  tls_enabled: true
+  shared_token: "nettrap-local-dev-token-2026"
+  offline_seconds: 35
+
+database:
+  path: "./data/server/server.db"
+  backup_dir: "./data/server/backups"
+  busy_timeout_ms: 15000
+  max_db_size_mb: 2048
+  max_events_rows: 1000000
+  cleanup_batch: 2500
+
+logging:
+  level: "info"
+  format: "text"
+
+security:
+  encryption_key_file: "./data/server/master.key"

@@ -1,0 +1,28 @@
+[Unit]
+Description=NetTrap Enterprise Intranet Honeypot & Security Monitoring Platform
+Documentation=https://github.com/nettrap/nettrap
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nettrap
+Group=nettrap
+WorkingDirectory=/var/lib/nettrap
+ExecStart=/usr/local/bin/nettrap -config /etc/nettrap/nettrap.yaml
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65535
+
+# Allow binding low-numbered honeypot ports (21, 22, 80, 443, 445) without running as root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nettrap /var/log/nettrap
+ReadOnlyPaths=/etc/nettrap
+
+[Install]
+WantedBy=multi-user.target

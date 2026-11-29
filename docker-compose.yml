@@ -1,0 +1,65 @@
+services:
+  cobweb-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: server
+    container_name: cobweb-server
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - NETTRAP_BIND_IP=0.0.0.0
+      - NETTRAP_PORT=8090
+      - NETTRAP_HUB_BIND_IP=0.0.0.0
+      - NETTRAP_HUB_PORT=50006
+      - COBWEB_PROBE_TOKEN=${COBWEB_PROBE_TOKEN:-cwb_docker_cluster_replace_in_prod_2026}
+    ports:
+      # Management Web Console (HTTP/HTTPS Dual-Stack on 0.0.0.0:8090)
+      - "8090:8090"
+      # Probe Heartbeat & Telemetry Hub (TLS 1.2+ on 50006)
+      - "50006:50006"
+    volumes:
+      - cobweb_server_data:/var/lib/nettrap
+    security_opt:
+      - no-new-privileges:true
+
+  cobweb-probe:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: probe
+    container_name: cobweb-probe-01
+    depends_on:
+      - cobweb-server
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - NETTRAP_SERVER_ADDR=cobweb-server:50006
+      - NETTRAP_PROBE_NAME=容器内网探针-01
+      - NETTRAP_PROBE_REGION=容器测试防区
+      - COBWEB_PROBE_TOKEN=${COBWEB_PROBE_TOKEN:-cwb_docker_cluster_replace_in_prod_2026}
+      - COBWEB_TLS_SKIP_VERIFY=true
+    ports:
+      - "21:21"
+      - "2222:22"
+      - "80:80"
+      - "443:443"
+      - "445:445"
+      - "1433:1433"
+      - "3389:3389"
+      - "6379:6379"
+      - "8080:8080"
+      - "8443:8443"
+      - "8848:8848"
+    volumes:
+      - cobweb_probe_data:/var/lib/nettrap-probe
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  cobweb_server_data:
+  cobweb_probe_data:
